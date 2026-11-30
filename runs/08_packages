@@ -4,6 +4,7 @@ set -eu
 pacman_packages=(
     adw-gtk-theme
     anki
+    ansible-core
     base
     base-devel
     bind

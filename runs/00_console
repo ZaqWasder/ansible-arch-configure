@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -eu
 
-CONSOLE_FONT_DIR="/etc"
-CONSOLE_FONT_FILE="vconsole.conf"
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/console.env
+source "$repo_dir/.envs/console.env"
 
-backup ${CONSOLE_FONT_DIR}/${CONSOLE_FONT_FILE}
-envsubst < ${TEMPLATES_DIR}/${CONSOLE_FONT_FILE}.tmpl > ${TEMP_DIR}/${CONSOLE_FONT_FILE}
-$SUDO mv ${TEMP_DIR}/${CONSOLE_FONT_FILE} ${CONSOLE_FONT_DIR}/${CONSOLE_FONT_FILE}
+config=/etc/vconsole.conf
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${console_keymap} ${console_font}' < "$repo_dir/templates/vconsole.conf.tmpl" > "$tmp"
+sudo install -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"

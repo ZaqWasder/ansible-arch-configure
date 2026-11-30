@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/ssh/ssh_config.d/99-ssh-client.conf
+
+sudo install -D -m 0644 -- "$repo_dir/templates/99-ssh-client.conf" "$config"

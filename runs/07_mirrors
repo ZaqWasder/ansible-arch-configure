@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/xdg/reflector/reflector.conf
+export pacman_mirrors_file=/etc/pacman.d/mirrorlist
+tmp=$(mktemp)
+
+if ! command -v reflector >/dev/null; then
+    sudo pacman -Syu --needed reflector
+fi
+
+# shellcheck disable=SC2016
+envsubst '${pacman_mirrors_file}' < "$repo_dir/templates/reflector.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
+
+sudo reflector "@$config"

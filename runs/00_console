@@ -6,6 +6,8 @@ export console_font='ter-132b'
 
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/vconsole.conf
+
+sudo pacman -Syu --needed terminus-font
 tmp=$(mktemp)
 
 # shellcheck disable=SC2016

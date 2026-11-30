@@ -58,8 +58,6 @@ pacman_packages=(
     lvm2
     man-db
     man-pages
-    maplemono-nf-cn
-    maplemononl-nf-cn
     minikube
     mise
     nano
@@ -102,7 +100,6 @@ pacman_packages=(
     swaync
     swww
     telegram-desktop
-    terminus-font
     thunar
     tree
     ttf-jetbrains-mono

@@ -6,6 +6,8 @@ aur_packages=(
     bibata-cursor-theme-bin
     clipse
     google-chrome
+    maplemono-nf-cn
+    maplemononl-nf-cn
     matugen-bin
     rar
     dracula-gtk-theme

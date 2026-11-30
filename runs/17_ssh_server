@@ -16,6 +16,8 @@ trap 'rm -rf -- "$work"' EXIT
 # shellcheck disable=SC2016
 envsubst '${ssh_port} ${ssh_listen_address}' \
     < "$repo_dir/templates/99-ssh-server.conf" > "$work/config"
+sudo ssh-keygen -A
+
 if sudo test -e "$config"; then
     sudo cp -a -- "$config" "$work/previous"
 fi

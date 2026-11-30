@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/systemd/zram-generator.conf.d/90-zram.conf
+export zram_device_name=zram0
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${zram_device_name}' < "$repo_dir/templates/zram-generator.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
+
+sudo systemctl daemon-reload
+sudo systemctl start "dev-${zram_device_name}.swap"

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/pacman.conf
+export pacman_mirrors_file=/etc/pacman.d/mirrorlist
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${pacman_mirrors_file}' < "$repo_dir/templates/pacman.conf.tmpl" > "$tmp"
+sudo install -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"

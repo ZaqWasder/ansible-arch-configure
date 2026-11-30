@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -eu
+
+export ssh_port=2202
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config_dir=/etc/iptables
+tools=(iptables ip6tables)
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+for tool in "${tools[@]}"; do
+    # shellcheck disable=SC2016
+    envsubst '${ssh_port}' < "$repo_dir/templates/$tool.rules.tmpl" > "$work/$tool.rules"
+    sudo "${tool}-restore" --test "$work/$tool.rules"
+done
+
+for tool in "${tools[@]}"; do
+    sudo install -D -m 0644 -- "$work/$tool.rules" "$config_dir/$tool.rules"
+    sudo "${tool}-restore" "$work/$tool.rules"
+done
+
+sudo systemctl enable iptables.service ip6tables.service

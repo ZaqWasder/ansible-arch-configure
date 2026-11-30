@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 set -eu
 
-source ${ENV_FILE}
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/initramfs.env
+source "$repo_dir/.envs/initramfs.env"
 
-INITRAMFS_CONF_DIR="/etc/mkinitcpio.conf.d"
-INITRAMFS_CONF_FILE="custom_initramfs.conf"
+config=/etc/mkinitcpio.conf.d/custom_initramfs.conf
+tmp=$(mktemp)
 
-export HOOKS=$(arr_join ' ' ${INITRAMFS_HOOKS[@]})
-export MODULES=$(arr_join ' ' ${INITRAMFS_MODULES[@]})
+# shellcheck disable=SC2016
+envsubst '${initramfs_modules}' \
+    < "$repo_dir/templates/custom_initramfs.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
 
-backup ${INITRAMFS_CONF_DIR}/${INITRAMFS_CONF_FILE}
-envsubst < ${TEMPLATES_DIR}/${INITRAMFS_CONF_FILE}.tmpl > ${TEMP_DIR}/${INITRAMFS_CONF_FILE}
-$SUDO mv ${TEMP_DIR}/${INITRAMFS_CONF_FILE} ${INITRAMFS_CONF_DIR}/${INITRAMFS_CONF_FILE}
-
-$SUDO mkinitcpio -P
+sudo mkinitcpio -P

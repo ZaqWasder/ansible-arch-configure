@@ -1,4 +1,9 @@
-MODULES=(${MODULES})
-HOOKS=(${HOOKS})
-COMPRESSION="lz4"
-COMPRESSION_OPTIONS=(-9)
+for module in ${initramfs_modules}; do
+    for existing_module in "${MODULES[@]}"; do
+        if [[ $existing_module == "$module" ]]; then
+            continue 2
+        fi
+    done
+    MODULES+=("$module")
+done
+unset module existing_module

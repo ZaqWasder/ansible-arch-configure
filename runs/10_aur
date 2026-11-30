@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/packages.env
+source "$repo_dir/.envs/packages.env"
+
+if ! command -v paru >/dev/null; then
+    build_dir=$(mktemp -d)
+    git clone https://aur.archlinux.org/paru.git "$build_dir"
+    (cd "$build_dir" && makepkg -si)
+    rm -r -- "$build_dir"
+fi
+
+paru -Syu --needed "${aur_packages[@]}"

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+encrypted_key="$repo_dir/templates/encrypted_private.gpg"
+
+umask 077
+tmp=$(mktemp)
+trap 'rm -f -- "$tmp"' EXIT
+
+ansible-vault decrypt --output "$tmp" "$encrypted_key"
+gpg --import "$tmp"

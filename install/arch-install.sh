@@ -24,8 +24,8 @@ fi
 
 disk="$1"
 swap_mib=$(awk '/^MemTotal:/ {print int(($2 + 1023) / 1024)}' /proc/meminfo)
-esp_end=$((1 + ESP_MIB))
-root_end=$((esp_end + ROOT_GIB * 1024))
+esp_end=$((1 + esp_mib))
+root_end=$((esp_end + root_gib * 1024))
 swap_end=$((root_end + swap_mib))
 
 printf 'ВНИМАНИЕ: все данные на %s будут уничтожены.\n' "$disk" >&2
@@ -55,25 +55,25 @@ mkfs.btrfs -f "$root"
 mkswap "$swap"
 mkfs.ext4 -F -m 0 "$home"
 
-mount "$root" "$ROOT_MOUNTPOINT"
-btrfs subvolume create "$ROOT_MOUNTPOINT/$ROOT_SUBVOLUME"
-btrfs subvolume create "$ROOT_MOUNTPOINT/$LOG_SUBVOLUME"
-umount "$ROOT_MOUNTPOINT"
-mount -o "subvol=$ROOT_SUBVOLUME,compress=$BTRFS_COMPRESSION" "$root" "$ROOT_MOUNTPOINT"
-mount --mkdir -o "subvol=$LOG_SUBVOLUME,compress=$BTRFS_COMPRESSION" "$root" "$LOG_MOUNTPOINT"
-mount --mkdir "$esp" "$EFI_MOUNTPOINT"
-mount --mkdir "$home" "$HOME_MOUNTPOINT"
+mount "$root" "$root_mountpoint"
+btrfs subvolume create "$root_mountpoint/$root_subvolume"
+btrfs subvolume create "$root_mountpoint/$log_subvolume"
+umount "$root_mountpoint"
+mount -o "subvol=$root_subvolume,compress=$btrfs_compression" "$root" "$root_mountpoint"
+mount --mkdir -o "subvol=$log_subvolume,compress=$btrfs_compression" "$root" "$log_mountpoint"
+mount --mkdir "$esp" "$efi_mountpoint"
+mount --mkdir "$home" "$home_mountpoint"
 swapon "$swap"
 
-pacstrap -K "$ROOT_MOUNTPOINT" base linux linux-firmware mkinitcpio \
+pacstrap -K "$root_mountpoint" base linux linux-firmware mkinitcpio \
     btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo make
-genfstab -U "$ROOT_MOUNTPOINT" > "$ROOT_MOUNTPOINT/etc/fstab"
+genfstab -U "$root_mountpoint" > "$root_mountpoint/etc/fstab"
 
-stage=$(mktemp -d "$ROOT_MOUNTPOINT/root/arch-install.XXXXXX")
+stage=$(mktemp -d "$root_mountpoint/root/arch-install.XXXXXX")
 install -m 0700 -- "$script_dir/chroot-install.sh" "$stage/"
 install -m 0600 -- "$script_dir/.env" "$script_dir/../machine.conf" "$stage/"
-arch-chroot "$ROOT_MOUNTPOINT" "${stage#"$ROOT_MOUNTPOINT"}/chroot-install.sh"
+arch-chroot "$root_mountpoint" "${stage#"$root_mountpoint"}/chroot-install.sh"
 rm -r -- "$stage"
 
 swapoff "$swap"
-umount "$HOME_MOUNTPOINT" "$EFI_MOUNTPOINT" "$LOG_MOUNTPOINT" "$ROOT_MOUNTPOINT"
+umount "$home_mountpoint" "$efi_mountpoint" "$log_mountpoint" "$root_mountpoint"

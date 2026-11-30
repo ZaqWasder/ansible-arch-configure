@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -eu
+
+export ssh_port=2202
+export ssh_listen_address=0.0.0.0
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/ssh/sshd_config.d/99-ssh-server.conf
+service=sshd.service
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+# shellcheck disable=SC2016
+envsubst '${ssh_port} ${ssh_listen_address}' \
+    < "$repo_dir/templates/99-ssh-server.conf" > "$work/config"
+if sudo test -e "$config"; then
+    sudo cp -a -- "$config" "$work/previous"
+fi
+sudo install -D -m 0644 -- "$work/config" "$config"
+
+if ! sudo /usr/bin/sshd -t; then
+    if [[ -e $work/previous || -L $work/previous ]]; then
+        sudo cp -a --remove-destination -- "$work/previous" "$config"
+    else
+        sudo rm -- "$config"
+    fi
+    exit 1
+fi
+
+sudo systemctl enable "$service"
+if sudo systemctl is-active --quiet "$service"; then
+    sudo systemctl reload "$service"
+else
+    sudo systemctl start "$service"
+fi

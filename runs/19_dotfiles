@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_url='git@github.com:ZaqWasder/dotfiles.git'
+branch='hyprland-balcony-theme'
+
+chezmoi init --branch "$branch" --apply "$repo_url"

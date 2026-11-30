@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 set -eu
 
-source ${ENV_FILE}
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/timesyncd.env
+source "$repo_dir/.envs/timesyncd.env"
 
-TIMESYNCD_CONF_DIR="/etc/systemd/timesyncd.conf.d"
-TINESYNCD_CONF_FILE="custom_timesyncd.conf"
-SERVICE_NAME="systemd-timesyncd"
+config=/etc/systemd/timesyncd.conf.d/custom_timesyncd.conf
+tmp=$(mktemp)
 
-export NTP=$(arr_join ' ' ${NTP_SERVERS[@]})
-export FALLBACK_NTP=$(arr_join ' ' ${FALLBACK_NTP_SERVERS[@]})
+# shellcheck disable=SC2016
+envsubst '${ntp_servers} ${fallback_ntp_servers}' \
+    < "$repo_dir/templates/custom_timesyncd.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
 
-backup ${TIMESYNCD_CONF_DIR}/${TINESYNCD_CONF_FILE}
-envsubst < ${TEMPLATES_DIR}/${TINESYNCD_CONF_FILE}.tmpl > ${TEMP_DIR}/${TINESYNCD_CONF_FILE}
-$SUDO mkdir -p ${TIMESYNCD_CONF_DIR}
-$SUDO mv ${TEMP_DIR}/${TINESYNCD_CONF_FILE} ${TIMESYNCD_CONF_DIR}/${TINESYNCD_CONF_FILE}
-
-$SUDO systemctl restart ${SERVICE_NAME}
+sudo systemctl enable systemd-timesyncd.service
+sudo systemctl restart systemd-timesyncd.service

@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/initramfs.env
-source "$repo_dir/.envs/initramfs.env"
+export initramfs_modules='btrfs'
 
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/mkinitcpio.conf.d/custom_initramfs.conf
 tmp=$(mktemp)
 

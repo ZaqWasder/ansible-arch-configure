@@ -1,9 +1,18 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/packages.env
-source "$repo_dir/.envs/packages.env"
+aur_packages=(
+    amneziavpn-bin
+    bibata-cursor-theme-bin
+    clipse
+    google-chrome
+    matugen-bin
+    rar
+    dracula-gtk-theme
+    xdgctl
+    wlogout
+    zen-browser-bin
+)
 
 if ! command -v paru >/dev/null; then
     build_dir=$(mktemp -d)

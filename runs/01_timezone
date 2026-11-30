@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/timezone.env
-source "$repo_dir/.envs/timezone.env"
-
+timezone='Europe/Moscow'
 zoneinfo_dir=/usr/share/zoneinfo
 config=/etc/localtime
+
 sudo ln -sfT -- "$zoneinfo_dir/$timezone" "$config"

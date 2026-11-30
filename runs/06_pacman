@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
+export pacman_mirrors_file=/etc/pacman.d/mirrorlist
+
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/pacman.conf
-export pacman_mirrors_file=/etc/pacman.d/mirrorlist
 tmp=$(mktemp)
 
 # shellcheck disable=SC2016

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/timesyncd.env
-source "$repo_dir/.envs/timesyncd.env"
+export ntp_servers='0.arch.pool.ntp.org 1.arch.pool.ntp.org 2.arch.pool.ntp.org 3.arch.pool.ntp.org'
+export fallback_ntp_servers='0.pool.ntp.org 1.pool.ntp.org 2.pool.ntp.org 3.pool.ntp.org'
 
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/systemd/timesyncd.conf.d/custom_timesyncd.conf
 tmp=$(mktemp)
 

@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/locale.env
-source "$repo_dir/.envs/locale.env"
-
+default_locale='en_US.UTF-8'
+additional_locales=('ru_RU.UTF-8')
 config=/etc/locale.conf
 locale_list=/etc/locale.gen
 

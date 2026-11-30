@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/users.env
-source "$repo_dir/.envs/users.env"
+user_name='jetron'
+user_shell='/usr/bin/zsh'
+user_groups='video,docker,kvm'
 
 sudo usermod -s "$user_shell" -aG "$user_groups" -- "$user_name"

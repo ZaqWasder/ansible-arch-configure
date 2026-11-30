@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
+export zram_device_name=zram0
+
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/systemd/zram-generator.conf.d/90-zram.conf
-export zram_device_name=zram0
 tmp=$(mktemp)
 
 # shellcheck disable=SC2016

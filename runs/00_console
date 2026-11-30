@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
-# shellcheck source=.envs/console.env
-source "$repo_dir/.envs/console.env"
+export console_keymap='us'
+export console_font='ter-132b'
 
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/vconsole.conf
 tmp=$(mktemp)
 

@@ -64,7 +64,7 @@ mount --mkdir "$home" "$HOME_MOUNTPOINT"
 swapon "$swap"
 
 pacstrap -K "$ROOT_MOUNTPOINT" base linux linux-firmware mkinitcpio \
-    btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo
+    btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo make
 genfstab -U "$ROOT_MOUNTPOINT" > "$ROOT_MOUNTPOINT/etc/fstab"
 
 stage=$(mktemp -d "$ROOT_MOUNTPOINT/root/arch-install.XXXXXX")

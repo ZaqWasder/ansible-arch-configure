@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -eu
+
+store="${XDG_DATA_HOME:-$HOME/.local/share}/gopass/stores/root"
+repo_url='git@github.com:ZaqWasder/pass.git'
+
+if [[ ! -d $store ]]; then
+    mkdir -p -- "$(dirname -- "$store")"
+    git clone -- "$repo_url" "$store"
+fi

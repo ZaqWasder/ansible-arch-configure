@@ -1,35 +1,27 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 
-REPO_DIR="$(dirname "${BASH_SOURCE[0]}")"
-source ${REPO_DIR}/.env
+# Вызывается из arch-install.sh внутри целевой системы.
+script_dir=$(dirname -- "${BASH_SOURCE[0]}")
+# shellcheck source=install/.env
+source "$script_dir/.env"
 
-# postinstall
-ln -sf /usr/share/zoneinfo/${TIMEZONE} /etc/localtime
+ln -sf "/usr/share/zoneinfo/$TIMEZONE" /etc/localtime
 hwclock --systohc
-
-for lcl in ${LOCALES[@]}; do
-    sed -i "/${lcl}/s/^#//" /etc/locale.gen
-done
-
+locale_pattern=${LOCALE//./\\.}
+sed -i "s/^#\(${locale_pattern}[[:space:]]\)/\1/" /etc/locale.gen
 locale-gen
+printf 'LANG=%s\n' "$LOCALE" > /etc/locale.conf
+printf 'KEYMAP=%s\n' "$KEYMAP" > /etc/vconsole.conf
+printf '%s\n' "$HOSTNAME" > /etc/hostname
 
-# add btrfs module to mkinitcio.conf
-sed -i 's/^MODULES.*/MODULES=(btrfs)/' /etc/mkinitcpio.conf
-mkinitcpio -P
-
-# grub-install
-grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=arch
+grub-install --target=x86_64-efi --efi-directory="$EFI_DIRECTORY" --bootloader-id="$BOOTLOADER_ID"
 grub-mkconfig -o /boot/grub/grub.cfg
+systemctl enable NetworkManager
 
-
-useradd -m -s ${USER_SHELL} ${USER_NAME}
-usermod -aG wheel ${USER_NAME}
-echo "Enter password for root:"
-passwd
-echo "Enter password for ${USER_NAME}:"
-passwd ${USER_NAME}
-echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/custom_sudoers
-
-mkdir ${REPO_DIR}/.backups
-chown -R ${USER_NAME}:${USER_NAME} ${REPO_DIR}
+useradd -m -G wheel -s "$USER_SHELL" -- "$USER_NAME"
+passwd -- "$USER_NAME" </dev/tty
+printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-wheel
+chmod 0440 /etc/sudoers.d/10-wheel
+visudo -c
+passwd -l root

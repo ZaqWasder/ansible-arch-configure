@@ -1,57 +1,77 @@
 #!/usr/bin/env bash
-set -eu
+set -euo pipefail
 
-source .env
+if (( $# != 1 )); then
+    printf 'Заполните install/.env. Использование: %s <диск>\n' "$0" >&2
+    exit 1
+fi
 
-loadkeys us
+if [[ ! -d /sys/firmware/efi/efivars ]]; then
+    printf 'Загрузите Live ISO в режиме UEFI\n' >&2
+    exit 1
+fi
 
-iwctl station ${INTERFACE_NAME} scan 
-iwctl station ${INTERFACE_NAME} connect ${WIFI_NAME}
+script_dir=$(dirname -- "${BASH_SOURCE[0]}")
+# shellcheck source=install/.env
+source "$script_dir/.env"
 
-timedatectl set-ntp true
+if [[ -z $USER_NAME ]]; then
+    printf 'Укажите USER_NAME в install/.env\n' >&2
+    exit 1
+fi
 
-# Disk partition
-parted $DISK --script mklabel gpt
-parted $DISK --script mkpart efi fat32 2048s 1128447s
-parted $DISK --script set 1 esp on
-parted $DISK --script mkpart root btrfs 1128448s 210843647s
-parted $DISK --script mkpart swap linux-swap 210843648s 277952511s
-parted $DISK --script mkpart home ext4 277952512s 100%
-parted $DISK --script align-check optimal 1
-parted $DISK --script align-check optimal 2
-parted $DISK --script align-check optimal 3
-parted $DISK --script align-check optimal 4
+disk="$1"
+swap_mib=$(awk '/^MemTotal:/ {print int(($2 + 1023) / 1024)}' /proc/meminfo)
+esp_end=$((1 + ESP_MIB))
+root_end=$((esp_end + ROOT_GIB * 1024))
+swap_end=$((root_end + swap_mib))
 
-# Create filesystems
-mkfs.fat -F 32 $EFI_PARTITION
-mkfs.btrfs -f $ROOT_PARTITION
-mkswap $SWAP_PARTITION
-mkfs.ext4 -F -m 0 $HOME_PARTITION
+printf 'ВНИМАНИЕ: все данные на %s будут уничтожены.\n' "$disk" >&2
+read -r -p "Для подтверждения введите $disk: " confirm
+if [[ $confirm != "$disk" ]]; then
+    printf 'Стирание не подтверждено\n' >&2
+    exit 1
+fi
 
-# Mount filesystems and enable swap
-mount $ROOT_PARTITION $ROOT_MOUNTPOINT
-btrfs subvolume create ${ROOT_MOUNTPOINT}/@root
-btrfs subvolume create ${ROOT_MOUNTPOINT}/@log
-umount $ROOT_MOUNTPOINT
-mount -o relatime,compress=zstd:3,ssd_spread,commit=300,subvol=@root $ROOT_PARTITION $ROOT_MOUNTPOINT
-mount --mkdir -o relatime,compress=zstd:3,ssd_spread,commit=300,subvol=@log $ROOT_PARTITION ${ROOT_MOUNTPOINT}/var/log
-mount --mkdir $EFI_PARTITION $EFI_MOUNTPOINT
-mount --mkdir $HOME_PARTITION $HOME_MOUNTPOINT
-swapon $SWAP_PARTITION
+parted --script --align optimal "$disk" \
+    mklabel gpt \
+    mkpart esp fat32 1MiB "${esp_end}MiB" set 1 esp on \
+    mkpart root btrfs "${esp_end}MiB" "${root_end}MiB" \
+    mkpart swap linux-swap "${root_end}MiB" "${swap_end}MiB" \
+    mkpart home ext4 "${swap_end}MiB" 100%
+partprobe "$disk"
+udevadm settle
 
-#Install archlinux to root mountpoint
-#reflector --country Russia --sort rate --threads $(nproc) --ipv4 --save /etc/pacman.d/mirrorlist
-pacman -Sy archlinux-keyring
-pacman -S archlinux-keyring
-pacstrap -Ki $ROOT_MOUNTPOINT ${PACMAN_PACKAGES[@]}
+parts=$(lsblk -nrpo NAME,TYPE,PARTLABEL "$disk")
+esp=$(awk '$2 == "part" && $3 == "esp"  {print $1}' <<< "$parts")
+root=$(awk '$2 == "part" && $3 == "root" {print $1}' <<< "$parts")
+swap=$(awk '$2 == "part" && $3 == "swap" {print $1}' <<< "$parts")
+home=$(awk '$2 == "part" && $3 == "home" {print $1}' <<< "$parts")
 
-# Generate fstab
-genfstab -U $ROOT_MOUNTPOINT >> ${ROOT_MOUNTPOINT}/etc/fstab
+mkfs.fat -F 32 "$esp"
+mkfs.btrfs -f "$root"
+mkswap "$swap"
+mkfs.ext4 -F -m 0 "$home"
 
-echo "LANG=${DEFAULT_LOCALE}" > ${ROOT_MOUNTPOINT}/etc/locale.conf
-echo "KEYMAP=us" > ${ROOT_MOUNTPOINT}/etc/vconsole.conf
-echo "${HOSTNAME}" > ${ROOT_MOUNTPOINT}/etc/hostname
+mount "$root" "$ROOT_MOUNTPOINT"
+btrfs subvolume create "$ROOT_MOUNTPOINT/$ROOT_SUBVOLUME"
+btrfs subvolume create "$ROOT_MOUNTPOINT/$LOG_SUBVOLUME"
+umount "$ROOT_MOUNTPOINT"
+mount -o "subvol=$ROOT_SUBVOLUME,compress=$BTRFS_COMPRESSION" "$root" "$ROOT_MOUNTPOINT"
+mount --mkdir -o "subvol=$LOG_SUBVOLUME,compress=$BTRFS_COMPRESSION" "$root" "$LOG_MOUNTPOINT"
+mount --mkdir "$esp" "$EFI_MOUNTPOINT"
+mount --mkdir "$home" "$HOME_MOUNTPOINT"
+swapon "$swap"
 
-# Clone repo and run chroot-install.sh
-git clone --branch $REPO_BRANCH --recurse-submodules $ARCH_CONFIGURE_REPO ${ROOT_MOUNTPOINT}${REPO_DIR}
-arch-chroot $ROOT_MOUNTPOINT ${REPO_DIR}/install/chroot-install.sh
+pacstrap -K "$ROOT_MOUNTPOINT" base linux linux-firmware mkinitcpio \
+    btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo
+genfstab -U "$ROOT_MOUNTPOINT" > "$ROOT_MOUNTPOINT/etc/fstab"
+
+stage=$(mktemp -d "$ROOT_MOUNTPOINT/root/arch-install.XXXXXX")
+install -m 0700 -- "$script_dir/chroot-install.sh" "$stage/"
+install -m 0600 -- "$script_dir/.env" "$stage/"
+arch-chroot "$ROOT_MOUNTPOINT" "${stage#"$ROOT_MOUNTPOINT"}/chroot-install.sh"
+rm -r -- "$stage"
+
+swapoff "$swap"
+umount "$HOME_MOUNTPOINT" "$EFI_MOUNTPOINT" "$LOG_MOUNTPOINT" "$ROOT_MOUNTPOINT"

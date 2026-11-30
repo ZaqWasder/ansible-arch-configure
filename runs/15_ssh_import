@@ -10,6 +10,6 @@ mkdir -p -- "$ssh_dir"
 tmp=$(mktemp "$ssh_dir/.id_rsa.XXXXXX")
 trap 'rm -f -- "$tmp"' EXIT
 
-ansible-vault decrypt --output "$tmp" "$repo_dir/templates/encrypted_id_rsa"
+ansible-vault decrypt --ask-vault-pass --output "$tmp" "$repo_dir/templates/encrypted_id_rsa"
 mv -fT -- "$tmp" "$key"
 install -m 0644 -- "$repo_dir/templates/id_rsa.pub" "$key.pub"

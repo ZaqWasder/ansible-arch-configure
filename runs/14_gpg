@@ -8,5 +8,5 @@ umask 077
 tmp=$(mktemp)
 trap 'rm -f -- "$tmp"' EXIT
 
-ansible-vault decrypt --output "$tmp" "$encrypted_key"
+ansible-vault decrypt --ask-vault-pass --output "$tmp" "$encrypted_key"
 gpg --import "$tmp"

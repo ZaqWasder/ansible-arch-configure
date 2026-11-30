@@ -25,7 +25,9 @@ lsblk -d -o PATH,SIZE,MODEL,SERIAL
 ```bash
 make                                  # список шагов
 make 08_packages                      # один шаг
-ANSIBLE_ASK_VAULT_PASS=True make all    # всё по порядку, с запросом пароля Vault
+make all                              # всё по порядку
 ```
+
+Шаги `14_gpg` и `15_ssh_import` запрашивают пароль Vault каждый отдельно.
 
 Полный прогон запускать с локальной консоли: он меняет firewall и заменяет `~/.ssh/id_rsa` и `~/.ssh/id_rsa.pub`. Для входа по SSH отдельно добавить публичный ключ в `~/.ssh/authorized_keys`. После смены `ssh_port` в `machine.conf` выполнить `make 17_ssh_server 22_firewall` с локальной консоли.

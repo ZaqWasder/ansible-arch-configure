@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/users.env
+source "$repo_dir/.envs/users.env"
+
+sudo usermod -s "$user_shell" -aG "$user_groups" -- "$user_name"

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -eu
+
+export swappiness=150
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/sysctl.d/99-performance.conf
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${swappiness}' < "$repo_dir/templates/99-performance.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
+
+sudo sysctl -p "$config"

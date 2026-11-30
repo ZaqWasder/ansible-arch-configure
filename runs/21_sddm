@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -eu
+
+export autologin_user='jetron'
+export autologin_session='hyprland'
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/sddm.conf.d/autologin.conf
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${autologin_user} ${autologin_session}' < "$repo_dir/templates/autologin.conf.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
+
+sudo systemctl enable sddm.service

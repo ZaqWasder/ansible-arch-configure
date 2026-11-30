@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -eu
+
+export grub_default=0
+export grub_timeout=10
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+config=/etc/default/grub.d/90-custom.cfg
+boot_config=/boot/grub/grub.cfg
+tmp=$(mktemp)
+
+# shellcheck disable=SC2016
+envsubst '${grub_default} ${grub_timeout}' < "$repo_dir/templates/grub-drop-in.cfg.tmpl" > "$tmp"
+sudo install -D -m 0644 -- "$tmp" "$config"
+rm -- "$tmp"
+
+sudo grub-mkconfig -o "$boot_config"

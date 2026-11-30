@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-$SUDO hostnamectl set-hostname ${HOSTNAME}
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/hostname.env
+source "$repo_dir/.envs/hostname.env"
+
+sudo hostnamectl set-hostname "$hostname"

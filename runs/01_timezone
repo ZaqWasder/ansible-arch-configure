@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-TIMEZONE_DIR="/usr/share/zoneinfo"
-TIMEZONE_CONF_FILE="/etc/localtime"
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/timezone.env
+source "$repo_dir/.envs/timezone.env"
 
-$SUDO ln -sf ${TIMEZONE_DIR}/${TIMEZONE} ${TIMEZONE_CONF_FILE}
-$SUDO hwclock --systohc
+zoneinfo_dir=/usr/share/zoneinfo
+config=/etc/localtime
+sudo ln -sfT -- "$zoneinfo_dir/$timezone" "$config"

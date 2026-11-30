@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -eu
+
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=.envs/packages.env
+source "$repo_dir/.envs/packages.env"
+
+sudo pacman -Syu --needed "${pacman_packages[@]}"

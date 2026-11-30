@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -eu
 
-user_name='jetron'
 user_shell='/usr/bin/zsh'
 user_groups='video,docker,kvm'
+repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=machine.conf
+source "$repo_dir/machine.conf"
 
 sudo usermod -s "$user_shell" -aG "$user_groups" -- "$user_name"

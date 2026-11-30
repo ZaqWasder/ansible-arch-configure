@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 set -eu
 
-export autologin_user='jetron'
 export autologin_session='hyprland'
 
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=machine.conf
+source "$repo_dir/machine.conf"
+export user_name
 config=/etc/sddm.conf.d/autologin.conf
 tmp=$(mktemp)
 
 # shellcheck disable=SC2016
-envsubst '${autologin_user} ${autologin_session}' < "$repo_dir/templates/autologin.conf.tmpl" > "$tmp"
+envsubst '${user_name} ${autologin_session}' < "$repo_dir/templates/autologin.conf.tmpl" > "$tmp"
 sudo install -D -m 0644 -- "$tmp" "$config"
 rm -- "$tmp"
 

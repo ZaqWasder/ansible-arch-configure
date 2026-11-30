@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -eu
 
-export pacman_mirrors_file=/etc/pacman.d/mirrorlist
-
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=machine.conf
+source "$repo_dir/machine.conf"
+export pacman_mirrors_file
+
 config=/etc/pacman.conf
 tmp=$(mktemp)
 

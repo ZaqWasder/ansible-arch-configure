@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 set -eu
 
-export ssh_port=2202
 export ssh_listen_address=0.0.0.0
 
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=machine.conf
+source "$repo_dir/machine.conf"
+export ssh_port
+
 config=/etc/ssh/sshd_config.d/99-ssh-server.conf
 service=sshd.service
 work=$(mktemp -d)

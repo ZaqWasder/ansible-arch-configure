@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if (( $# != 1 )); then
-    printf 'Заполните install/.env. Использование: %s <диск>\n' "$0" >&2
+    printf 'Проверьте machine.conf и install/.env. Использование: %s <диск>\n' "$0" >&2
     exit 1
 fi
 
@@ -14,9 +14,11 @@ fi
 script_dir=$(dirname -- "${BASH_SOURCE[0]}")
 # shellcheck source=install/.env
 source "$script_dir/.env"
+# shellcheck source=machine.conf
+source "$script_dir/../machine.conf"
 
-if [[ -z $USER_NAME ]]; then
-    printf 'Укажите USER_NAME в install/.env\n' >&2
+if [[ -z ${user_name:-} ]]; then
+    printf 'Укажите user_name в machine.conf\n' >&2
     exit 1
 fi
 
@@ -69,7 +71,7 @@ genfstab -U "$ROOT_MOUNTPOINT" > "$ROOT_MOUNTPOINT/etc/fstab"
 
 stage=$(mktemp -d "$ROOT_MOUNTPOINT/root/arch-install.XXXXXX")
 install -m 0700 -- "$script_dir/chroot-install.sh" "$stage/"
-install -m 0600 -- "$script_dir/.env" "$stage/"
+install -m 0600 -- "$script_dir/.env" "$script_dir/../machine.conf" "$stage/"
 arch-chroot "$ROOT_MOUNTPOINT" "${stage#"$ROOT_MOUNTPOINT"}/chroot-install.sh"
 rm -r -- "$stage"
 

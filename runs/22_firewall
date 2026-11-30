@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 set -eu
 
-export ssh_port=2202
-
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
+# shellcheck source=machine.conf
+source "$repo_dir/machine.conf"
+export ssh_port
+
 config_dir=/etc/iptables
 tools=(iptables ip6tables)
 work=$(mktemp -d)

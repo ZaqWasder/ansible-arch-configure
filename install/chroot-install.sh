@@ -5,6 +5,8 @@ set -euo pipefail
 script_dir=$(dirname -- "${BASH_SOURCE[0]}")
 # shellcheck source=install/.env
 source "$script_dir/.env"
+# shellcheck source=machine.conf
+source "$script_dir/machine.conf"
 
 ln -sf "/usr/share/zoneinfo/$TIMEZONE" /etc/localtime
 hwclock --systohc
@@ -19,8 +21,8 @@ grub-install --target=x86_64-efi --efi-directory="$EFI_DIRECTORY" --bootloader-i
 grub-mkconfig -o /boot/grub/grub.cfg
 systemctl enable NetworkManager
 
-useradd -m -G wheel -s "$USER_SHELL" -- "$USER_NAME"
-passwd -- "$USER_NAME" </dev/tty
+useradd -m -G wheel -s "$USER_SHELL" -- "$user_name"
+passwd -- "$user_name" </dev/tty
 printf '%%wheel ALL=(ALL:ALL) ALL\n' > /etc/sudoers.d/10-wheel
 chmod 0440 /etc/sudoers.d/10-wheel
 visudo -c

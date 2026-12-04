@@ -1,53 +1,53 @@
-# Установка и настройка Arch Linux
+# Installing and configuring Arch Linux
 
-## Установка
+## Installation
 
-Загрузиться с Arch ISO в режиме UEFI (Secure Boot выключен), подключить сеть и клонировать репозиторий:
+Boot the Arch ISO in UEFI mode with Secure Boot disabled, connect to the network, and clone the repository:
 
 ```bash
 git clone -b archinstall-refactor https://github.com/ZaqWasder/ansible-arch-configure.git
 cd ansible-arch-configure
 ```
 
-Проверить `machine.conf` и `install/.env`. Убедиться, что `/mnt` свободен. От root в Live-среде:
+Review `machine.conf` and `install/.env`. Make sure nothing is mounted at `/mnt`. Run the following as root in the live environment:
 
 ```bash
 lsblk -d -o PATH,SIZE,MODEL,SERIAL
-./install/arch-install.sh /dev/nvme0n1  # подставить нужный диск
+./install/arch-install.sh /dev/nvme0n1  # replace with the target disk
 ```
 
-**Выбранный диск будет полностью стёрт.** После установки загрузиться без ISO и войти созданным пользователем. Для Wi-Fi: `nmcli --ask device wifi connect '<SSID>'`.
+**The selected disk will be completely erased.** After installation, boot without the ISO and sign in with the account created during installation. To connect to Wi-Fi, run `nmcli --ask device wifi connect '<SSID>'`.
 
-## Настройка
+## Configuration
 
-После загрузки снова клонировать репозиторий или перенести его из Live-среды. Проверить `machine.conf`. Запускать из каталога репозитория **без `sudo`**:
+After booting, clone the repository again or copy it from the live environment. Review `machine.conf`. Run these commands from the repository directory **without `sudo`**:
 
 ```bash
-make                                  # список шагов
-make 08_packages                      # один шаг
-make all                              # всё по порядку
+make                                  # list available steps
+make 08_packages                      # run a single step
+make all                              # run all steps in order
 ```
 
-Шаги `14_gpg` и `15_ssh_import` запрашивают пароль Vault каждый отдельно.
+The `14_gpg` and `15_ssh_import` steps each prompt separately for the Vault password.
 
-Полный прогон запускать с локальной консоли: он меняет firewall и заменяет `~/.ssh/id_rsa` и `~/.ssh/id_rsa.pub`. Для входа по SSH отдельно добавить публичный ключ в `~/.ssh/authorized_keys`. После смены `ssh_port` в `machine.conf` выполнить `make 17_ssh_server 22_firewall` с локальной консоли.
+Run all steps from the local console: they change the firewall and replace `~/.ssh/id_rsa` and `~/.ssh/id_rsa.pub`. To allow SSH login, add the public key to `~/.ssh/authorized_keys` separately. After changing `ssh_port` in `machine.conf`, run `make 17_ssh_server 22_firewall` from the local console.
 
-## Обслуживание Btrfs
+## Btrfs maintenance
 
-`make 23_systemd` включает ежемесячный scrub для `/` и `fstrim.timer`. Для ручной диагностики:
+`make 23_systemd` enables a monthly scrub for `/` and enables `fstrim.timer`. To check the filesystem manually:
 
 ```bash
-sudo btrfs filesystem usage /  # занятое и выделенное место
-sudo btrfs device stats /      # накопленные счётчики ошибок устройств
-sudo btrfs scrub status /      # результат последнего или ход текущего scrub
+sudo btrfs filesystem usage /  # used and allocated space
+sudo btrfs device stats /      # cumulative device error counts
+sudo btrfs scrub status /      # last scrub result or current scrub progress
 ```
 
-Если счётчики ошибок растут, проверить резервные копии, системный журнал и состояние диска. Снимки на том же диске не заменяют резервную копию. `/home` — отдельная ext4; эти команды её не проверяют.
+If the error counts increase, check your backups, the system journal, and the health of the disk. Snapshots on the same disk are not a substitute for backups. `/home` is a separate ext4 filesystem and is not checked by these commands.
 
-При проблемах с распределением места можно перераспределить только группы блоков данных, заполненные менее чем на 10%:
+If you run into space allocation issues, you can rebalance only the data block groups that are less than 10% full:
 
 ```bash
 sudo btrfs balance start -dusage=10 /
 ```
 
-Не запускать `balance` без фильтров или по расписанию.
+Do not run `balance` without filters or on a schedule.

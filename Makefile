@@ -6,9 +6,9 @@ steps := $(sort $(notdir $(wildcard runs/[0-9][0-9]_*)))
 .PHONY: help all $(steps)
 
 help:
-	@printf 'Доступные шаги:\n'
+	@printf 'Available steps:\n'
 	@printf '  %s\n' $(steps)
-	@printf 'Запуск: make <шаг> или make all (без sudo)\n'
+	@printf 'Usage: make <step> or make all (without sudo)\n'
 
 $(steps):
 	@./runs/$@

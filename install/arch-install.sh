@@ -2,12 +2,12 @@
 set -euo pipefail
 
 if (( $# != 1 )); then
-    printf 'Проверьте machine.conf и install/.env. Использование: %s <диск>\n' "$0" >&2
+    printf 'Review machine.conf and install/.env. Usage: %s <disk>\n' "$0" >&2
     exit 1
 fi
 
 if [[ ! -d /sys/firmware/efi/efivars ]]; then
-    printf 'Загрузите Live ISO в режиме UEFI\n' >&2
+    printf 'Boot the live ISO in UEFI mode\n' >&2
     exit 1
 fi
 
@@ -18,7 +18,7 @@ source "$script_dir/.env"
 source "$script_dir/../machine.conf"
 
 if [[ -z ${user_name:-} ]]; then
-    printf 'Укажите user_name в machine.conf\n' >&2
+    printf 'Set user_name in machine.conf\n' >&2
     exit 1
 fi
 
@@ -28,10 +28,10 @@ esp_end=$((1 + esp_mib))
 root_end=$((esp_end + root_gib * 1024))
 swap_end=$((root_end + swap_mib))
 
-printf 'ВНИМАНИЕ: все данные на %s будут уничтожены.\n' "$disk" >&2
-read -r -p "Для подтверждения введите $disk: " confirm
+printf 'WARNING: All data on %s will be erased.\n' "$disk" >&2
+read -r -p "Type $disk to confirm: " confirm
 if [[ $confirm != "$disk" ]]; then
-    printf 'Стирание не подтверждено\n' >&2
+    printf 'Disk erasure was not confirmed\n' >&2
     exit 1
 fi
 

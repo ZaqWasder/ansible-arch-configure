@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Вызывается из arch-install.sh внутри целевой системы.
+# Called by arch-install.sh inside the target system.
 script_dir=$(dirname -- "${BASH_SOURCE[0]}")
 # shellcheck source=install/.env
 source "$script_dir/.env"

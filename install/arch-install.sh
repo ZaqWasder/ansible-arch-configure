@@ -66,7 +66,7 @@ mount --mkdir "$home" "$home_mountpoint"
 swapon "$swap"
 
 pacstrap -K "$root_mountpoint" base linux linux-firmware mkinitcpio \
-    btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo make git
+    btrfs-progs dosfstools e2fsprogs grub efibootmgr networkmanager sudo make git vim
 genfstab -U "$root_mountpoint" > "$root_mountpoint/etc/fstab"
 
 stage=$(mktemp -d "$root_mountpoint/root/arch-install.XXXXXX")

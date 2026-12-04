@@ -95,6 +95,7 @@ pacman_packages=(
     smartmontools
     snapper
     sof-firmware
+    starship
     strace
     stylua
     swaync

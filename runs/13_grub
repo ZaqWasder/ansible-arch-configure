@@ -3,6 +3,7 @@ set -eu
 
 export grub_default=0
 export grub_timeout=10
+export grub_gfxmode="1024x768x32"
 
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 config=/etc/default/grub.d/90-custom.cfg

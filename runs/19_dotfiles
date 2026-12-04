@@ -2,6 +2,6 @@
 set -eu
 
 repo_url='git@github.com:ZaqWasder/dotfiles.git'
-branch='hyprland-balcony-theme'
+branch='matugen-theme-changer'
 
 chezmoi init --branch "$branch" --apply "$repo_url"

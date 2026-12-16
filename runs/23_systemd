@@ -5,6 +5,7 @@ units=(
     bluetooth.service
     earlyoom.service
     irqbalance.service
+    docker.service
     paccache.timer
     reflector.timer
     fstrim.timer

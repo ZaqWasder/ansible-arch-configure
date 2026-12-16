@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -eu
 
-export autologin_session='hyprland'
+export autologin_session='hyprland-locked.desktop'
 
 repo_dir=$(dirname -- "${BASH_SOURCE[0]}")/..
 # shellcheck source=machine.conf
@@ -13,6 +13,7 @@ tmp=$(mktemp)
 # shellcheck disable=SC2016
 envsubst '${user_name} ${autologin_session}' < "$repo_dir/templates/autologin.conf.tmpl" > "$tmp"
 sudo install -D -m 0644 -- "$tmp" "$config"
+sudo install -D -m 0644 -- templates/hyprland-locked.desktop /usr/local/share/wayland-sessions/hyprland-locked.desktop
 rm -- "$tmp"
 
 sudo systemctl enable sddm.service

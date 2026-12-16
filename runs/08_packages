@@ -19,7 +19,6 @@ pacman_packages=(
     conntrack-tools
     docker
     docker-compose
-    dunst
     earlyoom
     efibootmgr
     fastfetch
@@ -35,10 +34,7 @@ pacman_packages=(
     htop
     hyprland
     hypridle
-    hyprlock
-    hyprpolkitagent
     hyprshot
-    hyprpaper
     hyprpicker
     impala
     inotify-tools
@@ -71,7 +67,6 @@ pacman_packages=(
     otf-geist-mono-nerd
     pacman-contrib
     papirus-icon-theme
-    pamixer
     pavucontrol
     pipewire
     pipewire-alsa
@@ -88,7 +83,6 @@ pacman_packages=(
     reflector
     resvg
     ripgrep
-    rofi
     rsync
     satty
     sddm
@@ -99,7 +93,6 @@ pacman_packages=(
     starship
     strace
     stylua
-    swaync
     swww
     telegram-desktop
     thunar
@@ -113,7 +106,6 @@ pacman_packages=(
     vulkan-intel
     vulkan-nouveau
     vulkan-radeon
-    waybar
     wget
     wev
     wireless_tools

@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Hyprland (start locked)
+Comment=Start Hyprland with the compositor locked until Quickshell takes over
+Exec=/usr/bin/start-hyprland -- --locked-cmd true
+TryExec=/usr/bin/start-hyprland
+DesktopNames=Hyprland

@@ -12,7 +12,6 @@ aur_packages=(
     rar
     dracula-gtk-theme
     xdgctl
-    wlogout
     zen-browser-bin
 )
 
